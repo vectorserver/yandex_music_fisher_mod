@@ -3,7 +3,7 @@
  * options.js — настройки v3: пути, качество, ID3, докачка, ретраи, данные.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { STATUS, STORAGE_KEYS } from './modules/constants.js';

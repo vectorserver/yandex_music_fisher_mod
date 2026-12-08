@@ -8,7 +8,7 @@
  * в chrome.downloads.download.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { cacheSet, cacheDelete } from './historyDB.js';

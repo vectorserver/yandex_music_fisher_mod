@@ -8,7 +8,7 @@
  * «слотам» и освобождаются вместе с задачей.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { BADGE_COLORS, STATUS } from './constants.js';

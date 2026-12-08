@@ -17,7 +17,7 @@
  * little-endian), что корректно читается Яндекс.Музыкой, VLC и AIMP.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { ID3Writer } from '../vendor/id3-writer.mjs';

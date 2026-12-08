@@ -6,7 +6,7 @@
  * Popup только читает снапшот страницы / IndexedDB и отправляет команды в SW.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { STATUS, STATUS_LABELS, PAGE_TYPES } from './modules/constants.js';

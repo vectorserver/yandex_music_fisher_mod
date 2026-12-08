@@ -6,7 +6,7 @@
  * значения настроек по умолчанию и лимиты очереди загрузок.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 /** Брендинг — должен присутствовать во всех файлах сборки. */
@@ -14,7 +14,7 @@ export const BRAND = 'Yandex Music Fisher mod by vectorserver';
 export const LOG_PREFIX = '[appYa v3]';
 
 /** Версия приложения берётся из манифеста при старте, это — фолбэк. */
-export const APP_VERSION_FALLBACK = '3.0.0';
+export const APP_VERSION_FALLBACK = '3.0.1';
 
 /* -------------------------------------------------------------------------- */
 /* Яндекс.Музыка: API и авторизация                                           */

@@ -10,7 +10,7 @@
  *  - защита от «Extension context invalidated» после обновления расширения.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 (() => {

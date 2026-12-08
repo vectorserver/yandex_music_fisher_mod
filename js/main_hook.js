@@ -11,7 +11,7 @@
  *    не теряются, даже если запрос ушёл до инъекции parser.js.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 (() => {
     'use strict';

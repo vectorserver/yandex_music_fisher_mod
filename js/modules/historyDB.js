@@ -11,7 +11,7 @@
  * (chrome-extension://<id>), поэтому обе стороны видят общие данные.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { DB_NAME, DB_VERSION, STORES, HISTORY_LIMIT, STATUS } from './constants.js';

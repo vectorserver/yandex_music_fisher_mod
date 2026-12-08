@@ -14,7 +14,7 @@
  * popup только читает IndexedDB и шлёт команды.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { STATUS, QUEUE } from './constants.js';

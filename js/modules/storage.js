@@ -6,7 +6,7 @@
  * снимает N обращений к storage, а подписка на storage.onChanged держит его валидным.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { DEFAULT_SETTINGS, STORAGE_KEYS, AUDIO_QUALITIES, COVER_SIZES, LOG_PREFIX } from './constants.js';

@@ -12,7 +12,7 @@
  * Попытка сети, ID3 и запись файлов живут ЗДЕСЬ, а не в popup — UI не блокируется.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { BRAND, LOG_PREFIX, STORAGE_KEYS, QUEUE, APP_VERSION_FALLBACK, STATUS } from './modules/constants.js';
@@ -25,7 +25,7 @@ import {
     setResolvers, enqueue, pump, restore, retry, retryAll,
     pauseTask, resumeTask, cancelTask, setPaused, stopAll, stats,
 } from './modules/downloadQueue.js';
-import { handleDownloadsChanged } from './modules/downloader.js';
+import { handleDownloadsChanged, eraseOwnIfNeeded } from './modules/downloader.js';
 import {
     deleteHistory, clearHistory, wipeAll, estimateUsage, listHistory,
     listTasks, removeTasks,
@@ -323,12 +323,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 chrome.downloads.onChanged.addListener((delta) => {
     handleDownloadsChanged(delta);
 
+    // Настройка «Сохранять историю в менеджере загрузок».
+    // ВАЖНО: onChanged глобальный — чистим историю ТОЛЬКО для загрузок,
+    // созданных расширением, иначе удалялись бы чужие файлы (баг v3.0.0).
     if (delta?.state?.current === 'complete') {
-        // Настройка prod «Сохранять историю в менеджере загрузок»
         getSettings()
-            .then((s) => {
-                if (s.savehistory === '0') chrome.downloads.erase({ id: delta.id })?.catch?.(() => {});
-            })
+            .then((s) => eraseOwnIfNeeded(delta.id, s))
             .catch(() => {});
     }
 });

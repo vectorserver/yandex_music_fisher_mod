@@ -18,7 +18,7 @@
  * поэтому подписки больше не накапливаются на каждую загрузку (утечка из prod).
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { CHUNK_SIZE, STATUS, TIMEOUTS } from './constants.js';
@@ -34,6 +34,23 @@ import { offscreenSupported, ensureOffscreen, createBlobUrl, revokeBlobUrl } fro
 /** @type {Map<number, {resolve: Function, reject: Function, timer: number}>} */
 const pendingDownloads = new Map();
 
+/**
+ * ID загрузок, инициированных расширением.
+ *
+ * `chrome.downloads.onChanged` — ГЛОБАЛЬНЫЙ слушатель: он срабатывает на любую
+ * загрузку в браузере (с любого сайта). Чтобы настройка «Не сохранять в
+ * менеджере загрузок» (savehistory === '0') чистила историю браузера ТОЛЬКО
+ * для наших файлов и не удаляла чужие загрузки, ведём реестр своих id.
+ *
+ * @type {Set<number>}
+ */
+const ownDownloadIds = new Set();
+
+/** Наша ли это загрузка (создана расширением)? */
+export function isOwnDownload(id) {
+    return ownDownloadIds.has(id);
+}
+
 /** Промис на chrome.downloads.download; резолится на 'complete', реджектится на 'interrupted'. */
 export function downloadViaApi(options) {
     return new Promise((resolve, reject) => {
@@ -43,14 +60,36 @@ export function downloadViaApi(options) {
                 return;
             }
 
+            // Помечаем загрузку «своей» — только её вправе чистить savehistory.
+            ownDownloadIds.add(downloadId);
+
             const timer = setTimeout(() => {
                 pendingDownloads.delete(downloadId);
+                ownDownloadIds.delete(downloadId);
                 reject(new Error('DOWNLOAD_TIMEOUT'));
             }, 10 * 60 * 1000);
 
             pendingDownloads.set(downloadId, { resolve, reject, timer });
         });
     });
+}
+
+/**
+ * Обработать завершение СВОЕЙ загрузки и, если включена настройка
+ * «Не сохранять в менеджере загрузок» (savehistory === '0'), удалить только
+ * её запись из истории браузера. Чужие загрузки не трогаем.
+ *
+ * @param {number} id
+ * @param {object} settings
+ * @returns {boolean} была ли это наша загрузка
+ */
+export function eraseOwnIfNeeded(id, settings) {
+    if (!ownDownloadIds.has(id)) return false;
+    ownDownloadIds.delete(id);
+    if (settings?.savehistory === '0') {
+        try { chrome.downloads.erase({ id })?.catch?.(() => {}); } catch { /* noop */ }
+    }
+    return true;
 }
 
 /**
@@ -69,6 +108,7 @@ export function handleDownloadsChanged(delta) {
             waiter.resolve({ id: delta.id, filename: delta.filename?.current });
         } else if (delta.state.current === 'interrupted') {
             pendingDownloads.delete(delta.id);
+            ownDownloadIds.delete(delta.id);
             clearTimeout(waiter.timer);
             waiter.reject(new Error(delta.error?.current || 'interrupted'));
         }
@@ -79,6 +119,7 @@ export function handleDownloadsChanged(delta) {
 export function cancelAllWaiters(reason = 'cancelled') {
     for (const [id, w] of pendingDownloads) {
         clearTimeout(w.timer);
+        ownDownloadIds.delete(id);
         w.reject(new Error(reason));
     }
     pendingDownloads.clear();

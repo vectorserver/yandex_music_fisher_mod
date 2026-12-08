@@ -3,7 +3,7 @@
  * utils.js — чистые функции-помощники: пути, имена файлов, таймауты, форматирование.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { LOG_PREFIX } from './constants.js';

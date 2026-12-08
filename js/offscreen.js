@@ -3,7 +3,7 @@
  * offscreen.js — service page (reason: BLOBS). Создаёт/освобождает Blob URL.
  *
  * @author vectorserver
- * @version 3.0.0
+ * @version 3.0.1
  */
 
 import { cacheGet, cacheDelete } from './modules/historyDB.js';
